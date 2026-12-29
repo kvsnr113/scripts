@@ -1,0 +1,63 @@
+# Initial setup
+setup() {
+mkdir -p device/xiaomi
+mkdir -p vendor/xiaomi
+mkdir -p kernel/xiaomi
+
+git clone https://github.com/LineageOS/android_hardware_xiaomi hardware/xiaomi
+
+git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble kernel/xiaomi/marble
+cd kernel/xiaomi/marble
+git submodule init
+git submodule update
+cd ../../..
+
+git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-modules kernel/xiaomi/marble-modules
+git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-devicetrees kernel/xiaomi/marble-devicetrees
+
+git clone https://github.com/kvsnr113/android_device_xiaomi_marble device/xiaomi/marble
+git clone https://github.com/kvsnr113/proprietary_vendor_xiaomi_marble vendor/xiaomi/marble
+}
+
+# Sign the build
+sign() {
+    mkdir -p vendor/lineage-priv
+
+    git clone https://github.com/kvsnr113/lineage-priv-template vendor/lineage-priv/keys
+    cd vendor/lineage-priv/keys
+    ./keys.sh
+    cd ../../..
+}
+
+# Migrate from old repo structure to new one
+migrate() {
+    mkdir -p $2/device/xiaomi
+    mkdir -p $2/vendor/xiaomi
+    mkdir -p $2/kernel/xiaomi
+
+    mv $1/kernel/xiaomi/marble $2/kernel/xiaomi/marble
+    mv $1/kernel/xiaomi/marble-modules $2/kernel/xiaomi/marble-modules
+    mv $1/kernel/xiaomi/marble-devicetrees $2/kernel/xiaomi/marble-devicetrees
+
+    mv $1/device/xiaomi/marble $2/device/xiaomi/marble
+    mv $1/vendor/xiaomi/marble $2/vendor/xiaomi/marble
+}
+
+build() {
+    . build/envsetup.sh
+    lunch lineage_"$1"-"$2"
+    mka bacon
+}
+
+outstat() {
+    echo "Build artifacts: $OUT/target/product/$1"
+    ls -lh $OUT/target/product/OBJ
+    ls -lh $OUT/target/product/$1/*.zip
+}
+
+checkkeys(){
+    echo "Checking keys..."
+    cd vendor/lineage-priv/keys
+    ./check_keys.py ../../../out/target/product/marble
+    cd ../../..
+}
