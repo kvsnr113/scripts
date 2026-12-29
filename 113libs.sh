@@ -14,18 +14,22 @@ cd ../../..
 
 git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-modules kernel/xiaomi/marble-modules
 git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-devicetrees kernel/xiaomi/marble-devicetrees
-
 git clone https://github.com/kvsnr113/android_device_xiaomi_marble device/xiaomi/marble
 git clone https://github.com/kvsnr113/proprietary_vendor_xiaomi_marble vendor/xiaomi/marble
 }
 
 # Sign the build
-sign() {
+signkey() {
     mkdir -p vendor/lineage-priv
-
     git clone https://github.com/kvsnr113/lineage-priv-template vendor/lineage-priv/keys
     cd vendor/lineage-priv/keys
     ./keys.sh
+    cd ../../..
+}
+
+checkkeys(){
+    cd vendor/lineage-priv/keys
+    ./check_keys.py ../../../out/target/product/marble
     cd ../../..
 }
 
@@ -44,9 +48,11 @@ migrate() {
 }
 
 build() {
-    . build/envsetup.sh
-    lunch lineage_"$1"-"$2"
-    mka bacon
+    lunch marble
+    brunch marble
+    #. build/envsetup.sh
+    #lunch lineage_"$1"-"$2"
+    #mka bacon
 }
 
 outstat() {
@@ -55,9 +61,11 @@ outstat() {
     ls -lh $OUT/target/product/$1/*.zip
 }
 
-checkkeys(){
-    echo "Checking keys..."
-    cd vendor/lineage-priv/keys
-    ./check_keys.py ../../../out/target/product/marble
+gen_kmod_list() {
+    cd kernel/xiaomi/marble
+    find out/ -name "*.ko" -exec basename {} \; | sort > built_modules.txt
+    awk 'NR==FNR{a[$1];next} ($1 in a)' built_modules.txt modules.list.msm.waipio > modules.list.cleaned
+    diff modules.list.msm.waipio modules.list.cleaned
+    mv modules.list.cleaned modules.list.msm.waipio
     cd ../../..
 }
