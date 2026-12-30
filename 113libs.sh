@@ -4,24 +4,29 @@ mkdir -p device/xiaomi
 mkdir -p vendor/xiaomi
 mkdir -p kernel/xiaomi
 
-git clone https://github.com/LineageOS/android_hardware_xiaomi hardware/xiaomi
+git clone https://github.com/LineageOS/android_hardware_xiaomi hardware/xiaomi --depth=1
 
-git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble kernel/xiaomi/marble
+git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble kernel/xiaomi/marble --depth=1
 cd kernel/xiaomi/marble
 git submodule init
 git submodule update
 cd ../../..
 
-git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-modules kernel/xiaomi/marble-modules
-git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-devicetrees kernel/xiaomi/marble-devicetrees
-git clone https://github.com/kvsnr113/android_device_xiaomi_marble device/xiaomi/marble
-git clone https://github.com/kvsnr113/proprietary_vendor_xiaomi_marble vendor/xiaomi/marble
+git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-modules kernel/xiaomi/marble-modules --depth=1
+git clone https://github.com/kvsnr113/android_kernel_xiaomi_marble-devicetrees kernel/xiaomi/marble-devicetrees --depth=1
+
+git clone https://github.com/kvsnr113/android_device_xiaomi_marble device/xiaomi/marble --depth=1 
+git clone https://github.com/kvsnr113/proprietary_vendor_xiaomi_marble vendor/xiaomi/marble --depth=1
+
+git clone https://github.com/kvsnr113/android_device_xiaomi_miuicamera-marble device/xiaomi/miuicamera-marble --depth=1
+git clone https://github.com/kvsnr113/proprietary_vendor_xiaomi_miuicamera-marble vendor/xiaomi/miuicamera-marble --depth=1
+    
 }
 
 # Sign the build
 signkey() {
     mkdir -p vendor/lineage-priv
-    git clone https://github.com/kvsnr113/lineage-priv-template vendor/lineage-priv/keys
+    git clone https://github.com/kvsnr113/lineage-priv-template vendor/lineage-priv/keys --depth=1
     cd vendor/lineage-priv/keys
     ./keys.sh
     cd ../../..
